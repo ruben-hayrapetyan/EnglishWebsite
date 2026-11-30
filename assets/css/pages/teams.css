@@ -1,7 +1,4 @@
-/* Team directory and its linked profiles: styles scoped to the team feature.
-   Portrait wells are temporary monograms; replace their contents with an
-   image using team-profile__photo and descriptive alt text when supplied.
-   Remove aria-hidden from the portrait wrapper when adding a real image. */
+/* Team directory and its linked profiles. */
 
 .team-hero {
   align-items: end;
@@ -26,8 +23,7 @@
 }
 
 .team-facts__label,
-.team-note,
-.team-profile__pending {
+.team-note {
   color: var(--color-text-muted);
   font-size: var(--step--1);
 }
@@ -59,14 +55,6 @@
   line-height: var(--leading-tight);
 }
 
-.team-portrait__caption {
-  position: absolute;
-  bottom: var(--space-s);
-  left: var(--space-s);
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-}
-
 .team-directory {
   --grid-min: calc(var(--space-3xl) * 3);
   --grid-space: var(--space-l);
@@ -82,9 +70,12 @@
 }
 
 .team-profile__photo {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 30%;
 }
 
 .team-profile__role {
@@ -132,6 +123,15 @@
 
 .author-portrait {
   aspect-ratio: 1;
+}
+
+.author-portrait:has(.team-profile__photo) {
+  aspect-ratio: auto;
+}
+
+.author-portrait .team-profile__photo {
+  position: static;
+  height: auto;
 }
 
 @media (min-width: 52rem) {
