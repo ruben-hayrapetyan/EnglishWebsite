@@ -88,10 +88,29 @@ def load_template(path: Path) -> Template:
     return Template(inner, start.group(1), footer.group(1))
 
 
-def page(template: Template, *, title: str, description: str, main: str, credit: str) -> str:
+def page(
+    template: Template,
+    *,
+    title: str,
+    description: str,
+    main: str,
+    credit: str,
+    sidebar: list[str] | None = None,
+    textbook: str | None = None,
+) -> str:
+    """A whole page. With a sidebar, <main> sits beside it in a .book-layout,
+    after it in the source so the skip link jumps past the sidebar. textbook
+    ("chapter" or "practice") marks a textbook page: the reading tools in
+    a11y.js only run on those."""
     head = template.head.replace("{title}", esc(f"{title} · English Website")).replace(
         "{description}", esc(description)
     )
+    main_tag = f'<main id="main" data-textbook="{textbook}">' if textbook else '<main id="main">'
+    if sidebar:
+        opening = '  <div class="book-layout">\n' + "".join(f"    {line}\n" for line in sidebar) + f"  {main_tag}\n"
+        closing = "  </main>\n  </div>\n"
+    else:
+        opening, closing = f"  {main_tag}\n", "  </main>\n"
     return (
         "<!doctype html>\n"
         f"{GENERATOR_NOTE}\n"
@@ -102,9 +121,9 @@ def page(template: Template, *, title: str, description: str, main: str, credit:
         "<body>\n"
         f"{template.body_start}\n"
         "\n"
-        '  <main id="main">\n'
+        f"{opening}"
         f"{main}"
-        "  </main>\n"
+        f"{closing}"
         "\n"
         '  <aside class="ai-credit" aria-label="Use of generative AI">\n'
         f'    <p class="container">{esc(credit)}</p>\n'
@@ -340,6 +359,69 @@ def names(manifest: Manifest, slugs: list[str], site_root: Path, link: bool) -> 
     return ", ".join(parts[:-1]) + " and " + parts[-1]
 
 
+def book_nav(manifest: Manifest, site_root: Path, available: set[str], current: str) -> list[str]:
+    """The textbook sidebar: each unit, then each chapter with links to its
+    reading page and its practice page (study kit), in book order. The unit
+    and chapter holding the current page start open, and the current link is
+    marked. A chapter with neither page yet shows "Coming soon". site.js
+    remembers which groups a reader opens; without JavaScript the <details>
+    still open and close on their own."""
+    lines = [
+        '<nav class="book-nav" aria-label="Textbook" data-read-aloud-skip>',
+        '  <div class="book-nav__bar">',
+        f'    <a class="book-nav__title" href="{CONTENTS_FILE}">{esc(manifest.title)}</a>',
+        "  </div>",
+        '  <div class="book-nav__body" id="book-nav-body">',
+        '    <ol class="book-nav__units">',
+    ]
+    for unit in manifest.units:
+        chapters = [c for c in manifest.chapters if c.unit == unit.id]
+        if not chapters:
+            continue
+        links = {c.id: chapter_links(c, site_root, available) for c in chapters}
+        unit_open = any(href == current for pages in links.values() for href, _ in pages)
+        lines += [
+            "      <li class=\"book-nav__group\">",
+            f'        <details class="book-nav__unit" data-book-nav-group="unit-{unit.id}"{" open" if unit_open else ""}>',
+            f'          <summary class="book-nav__summary book-nav__summary--unit">{esc(unit.title)}</summary>',
+            '          <ol class="book-nav__chapters">',
+        ]
+        for chapter in chapters:
+            label = f'<span class="book-nav__number">{chapter.number}</span> {esc(chapter.title)}'
+            pages = links[chapter.id]
+            if not pages:
+                lines.append(f'            <li class="book-nav__soon">{label} <span class="tag">Coming soon</span></li>')
+                continue
+            chapter_open = any(href == current for href, _ in pages)
+            lines += [
+                "            <li class=\"book-nav__group\">",
+                f'              <details class="book-nav__chapter" data-book-nav-group="{chapter.id}"'
+                f'{" open" if chapter_open else ""}>',
+                f'                <summary class="book-nav__summary">{label}</summary>',
+                '                <ul class="book-nav__pages">',
+            ]
+            for href, text in pages:
+                here = ' aria-current="page"' if href == current else ""
+                lines.append(
+                    f'                  <li><a class="book-nav__link" href="{href}"{here}>{text}'
+                    f'<span class="visually-hidden">: {esc(chapter.title)}</span></a></li>'
+                )
+            lines += ["                </ul>", "              </details>", "            </li>"]
+        lines += ["          </ol>", "        </details>", "      </li>"]
+    return lines + ["    </ol>", "  </div>", "</nav>"]
+
+
+def chapter_links(chapter: Chapter, site_root: Path, available: set[str]) -> list[tuple[str, str]]:
+    """(href, label) for each of a chapter's pages that exists: the chapter, then its practice."""
+    links = []
+    if chapter.id in available:
+        links.append((chapter.filename, "Chapter"))
+    study = f"study-{chapter.id}.html"
+    if (site_root / study).is_file():
+        links.append((study, "Practice"))
+    return links
+
+
 def render_chapter(
     manifest: Manifest,
     chapter: Chapter,
@@ -413,8 +495,17 @@ def render_chapter(
         "file into this page; it did not write the chapter. "
         + (chapter.ai_credit or "The chapter's authors have not yet stated whether they used generative AI.")
     )
+    sidebar = book_nav(manifest, site_root, {c.id for c in available}, chapter.filename)
     return RenderedChapter(
-        page(template, title=chapter.title, description=description, main="\n".join(m) + "\n", credit=credit),
+        page(
+            template,
+            title=chapter.title,
+            description=description,
+            main="\n".join(m) + "\n",
+            credit=credit,
+            sidebar=sidebar,
+            textbook="chapter",
+        ),
         body.images,
         body.warnings,
     )

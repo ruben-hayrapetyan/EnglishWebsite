@@ -23,6 +23,7 @@ Regions (name and argument):
     author-chapters <author slug>    an author's chapter cards, with section
                                      outlines and links once chapters exist
     chapter-options                  <option>s for every chapter (upload page)
+    book-nav study-<chapter id>      the textbook sidebar, on a practice page
 """
 
 from __future__ import annotations
@@ -32,7 +33,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .manifest import Chapter, Manifest, OutlineNode
-from .render import esc
+from .render import book_nav, esc
 
 REGION = re.compile(
     r"<!-- textbook:(?P<name>[a-z-]+)(?: (?P<arg>[a-z0-9-]+))? -->(?P<body>.*?)<!-- /textbook -->",
@@ -192,6 +193,15 @@ def outline_list(nodes: Outline, indent: str) -> list[str]:
     return lines + [f"{indent}</ul>"]
 
 
+def _book_nav(book: Book, page: str | None) -> list[str]:
+    """The textbook sidebar (render.book_nav) for a hand-written textbook
+    page, such as a practice page: book-nav study-<chapter id>."""
+    pages = {f"study-{c.id}" for c in book.manifest.chapters}
+    if page not in pages:
+        raise RegionError(f'"textbook:book-nav" needs the page it sits on, such as study-<chapter id>, not "{page}"')
+    return book_nav(book.manifest, book.root, book.available, f"{page}.html")
+
+
 def _chapter_options(book: Book, arg: str | None) -> list[str]:
     """<option>s for every chapter, for the upload page's chapter picker."""
     return [f'<option value="{c.id}">Chapter {c.number}: {esc(c.title)}'
@@ -203,4 +213,5 @@ RENDERERS = {
     "study-cards": _study_cards,
     "author-chapters": _author_chapters,
     "chapter-options": _chapter_options,
+    "book-nav": _book_nav,
 }
