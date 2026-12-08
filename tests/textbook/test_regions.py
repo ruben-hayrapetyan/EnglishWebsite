@@ -188,3 +188,46 @@ def test_editing_inside_a_region_is_caught_and_the_page_is_never_deleted(addon_s
 def test_region_errors_name_the_page(addon_site):
     (addon_site / "author-zed.html").write_text("<!-- textbook:author-chapters zed -->\n<!-- /textbook -->\n")
     assert any(e.startswith("author-zed.html:") for e in build(addon_site).errors)
+
+
+# ---- The textbook sidebar (book-nav) --------------------------------------------
+
+
+def test_book_nav_links_chapter_and_practice_and_marks_the_current_page(tmp_path):
+    (tmp_path / "study-one.html").write_text("x")
+    book = tiny_book(tmp_path)
+    book.available = {"one"}
+    out = fill("<!-- textbook:book-nav study-one -->\n<!-- /textbook -->", book)
+    assert '<nav class="book-nav" aria-label="Textbook" data-read-aloud-skip>' in out
+    assert '<details class="book-nav__unit" data-book-nav-group="unit-u" open>' in out
+    assert '<details class="book-nav__chapter" data-book-nav-group="one" open>' in out
+    assert '<a class="book-nav__link" href="chapter-one.html">Chapter' in out
+    assert '<a class="book-nav__link" href="study-one.html" aria-current="page">Practice' in out
+    assert "One &amp; only" in out
+
+
+def test_book_nav_shows_coming_soon_and_starts_closed_elsewhere(tmp_path):
+    from tools.textbook.render import book_nav
+    book = tiny_book(tmp_path)
+    lines = book_nav(book.manifest, tmp_path, set(), "about.html")
+    out = "\n".join(lines)
+    assert 'class="book-nav__soon"' in out and "Coming soon" in out
+    assert "open" not in out.replace("<details class", "")  # nothing starts open
+    assert "aria-current" not in out
+
+
+def test_book_nav_region_needs_a_practice_page(tmp_path):
+    with pytest.raises(RegionError, match="needs the page it sits on"):
+        fill("<!-- textbook:book-nav about -->\n<!-- /textbook -->", tiny_book(tmp_path))
+
+
+def test_page_with_a_sidebar_wraps_main_in_the_book_layout():
+    from tools.textbook.render import Template, page
+    template = Template(head="<title>{title}</title>", body_start="<body>", body_end_footer="<footer></footer>")
+    html = page(template, title="T", description="D", main="x\n", credit="c",
+                sidebar=["<nav></nav>"], textbook="chapter")
+    assert '<div class="book-layout">' in html
+    assert '<main id="main" data-textbook="chapter">' in html
+    assert html.index("<nav></nav>") < html.index("<main") < html.index("</main>\n  </div>")
+    plain = page(template, title="T", description="D", main="x\n", credit="c")
+    assert '<main id="main">' in plain and "book-layout" not in plain

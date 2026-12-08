@@ -11,7 +11,8 @@ Readers can change how the whole site looks and sounds on [`settings.html`](sett
 1. `assets/js/a11y.js` loads in `<head>` on every page. It reads the saved settings and puts them on `<html>` as attributes, such as `data-theme="sepia"` and `data-text-size="150"`.
 2. The "Reader preferences" blocks in `tokens.css` turn those attributes into token values (`--color-bg`, `--font-body`, `--leading-body`, `--text-scale` and so on).
 3. Every component reads tokens, so everything follows the reader's settings.
-4. If the reader turns them on, `a11y.js` also adds the reader bar (read-aloud and notes buttons) and the reading ruler to every page, and loads `assets/js/notes.js` for highlights and notes. Pages never load `notes.js` themselves.
+4. Theme, text and motion settings apply on every page. The reading tools apply only on **textbook pages**, marked by `data-textbook` on `<main>`: `"chapter"` on chapter pages and `"practice"` on study kits. There, if the reader turns them on, `a11y.js` adds the reading ruler and the reader bar (read-aloud). On chapter pages it also loads `assets/js/notes.js` for highlights and notes. Pages never load `notes.js` themselves, and never set `data-textbook` by hand: the build writes it on chapter pages, and study kits get it from `_study-template.html`.
+5. Textbook pages have a sidebar (`.book-nav`) listing every chapter and its practice page. Its "Reading tools" switches turn the ruler, read-aloud and notes on and off, the same as `settings.html`.
 
 ## Rules for every page
 
@@ -78,7 +79,7 @@ With no words selected, read-aloud starts at the top and reads the whole page. W
 
 ### 7. Highlights and notes: keep your text stable
 
-Readers can select words in the reading area (the same `data-read-aloud` containers, or `<main>`) and add a note. The words get a highlight and the note opens in a side panel. Notes are saved per page in the reader's browser and found again by their words, so:
+On chapter pages, readers can select words in the reading area (the same `data-read-aloud` containers, or `<main>`) and add a note, with the pop-up buttons or Alt+Shift+N (Alt+Shift+R reads the selection aloud). The words get a highlight and the note opens in a side panel. Notes are saved per page in the reader's browser and found again by their words, so:
 
 - **Don't rebuild text with JavaScript after the page loads** (for example by replacing `innerHTML` of a passage). That removes the reader's highlights. Interactive parts may show and hide content, but shouldn't rewrite it.
 - **Keep the page's file name.** Notes are stored by page address, so renaming `chapter-3.html` loses every reader's notes on it.
@@ -110,8 +111,8 @@ Open `settings.html`, set the combination, then open your page. Settings carry a
 - [ ] **High contrast dark** and **Sepia**: every word, line, icon and figure is still visible.
 - [ ] **Turn off animations**: nothing on the page still moves.
 - [ ] **Read aloud** on: "Read page aloud" reads your content in the right order, skips answers, and doesn't read anything twice.
-- [ ] **Reading ruler** on: it doesn't block clicking anything.
-- [ ] **Notes:** select some words, add a note, reload the page. The highlight and note are still there.
+- [ ] **Reading ruler** on: on a chapter or practice page it doesn't block clicking anything. On other pages it doesn't appear.
+- [ ] **Notes** (chapter pages): select some words, add a note, reload the page. The highlight and note are still there.
 - [ ] Everything works with the keyboard alone, and you can always see where focus is.
 
 `Reset all settings` at the bottom of the settings page puts everything back.

@@ -25,8 +25,10 @@
 }
 
 /* ---- Pop-up menu for a selection ---------------------------------------- */
+/* At the end of <body>, placed in page coordinates (--menu-x, --menu-y) so it
+   scrolls with the words it belongs to. */
 .notes-menu {
-  position: fixed;
+  position: absolute;
   top: var(--menu-y, 0);
   left: var(--menu-x, 0);
   z-index: var(--z-overlay);

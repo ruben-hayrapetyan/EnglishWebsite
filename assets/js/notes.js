@@ -1,6 +1,7 @@
 /* ==========================================================================
-   Highlights and notes. a11y.js loads this on every page while "Highlights
-   and notes" is on in settings.html; pages never load it themselves.
+   Highlights and notes. a11y.js loads this on chapter pages (main
+   data-textbook="chapter") while "Highlights and notes" is on in
+   settings.html; pages never load it themselves.
 
    Select text in the page's reading area ([data-read-aloud], or <main>) and
    a small menu offers "Add note" and "Read aloud". A note highlights the
@@ -20,7 +21,6 @@
   const CONTEXT = 32; // characters kept either side of a quote to find it again
   const EXCLUDED = "script, style, noscript, template, textarea, .reader-bar, .notes-menu, .notes-panel";
   const NO_NOTES = "button, input, select, textarea, label, [contenteditable], .reader-bar, .notes-menu, .notes-panel";
-  const BLOCKS = "p, li, h1, h2, h3, h4, h5, h6, blockquote, figcaption, caption, dt, dd, th, td, pre";
 
   let notes = [];
   let missing = new Set(); // ids of notes whose words are no longer on the page
@@ -204,20 +204,37 @@
   }
 
   // ---- Selection menu -------------------------------------------------------------
+  // The menu lives at the end of <body>, positioned against the page, so no
+  // dropdown, card or slide around the selected words can clip or shift it.
+  // Keyboard users reach it with Alt+Shift+N (add) and Alt+Shift+R (read).
   function buildMenu() {
-    menu = document.createElement("span");
+    menu = document.createElement("div");
     menu.className = "notes-menu";
+    menu.setAttribute("role", "group");
+    menu.setAttribute("aria-label", "Selected words");
     menu.setAttribute("data-read-aloud-skip", "");
     menu.hidden = true;
     menu.innerHTML = `
-      <button class="button button--small" type="button" data-notes-add>Add note</button>
-      ${A11y.speech.supported ? '<button class="button button--small button--secondary" type="button" data-notes-read>Read aloud</button>' : ""}`;
+      <button class="button button--small" type="button" data-notes-add aria-keyshortcuts="Alt+Shift+N">Add note</button>
+      ${A11y.speech.supported ? '<button class="button button--small button--secondary" type="button" data-notes-read aria-keyshortcuts="Alt+Shift+R">Read aloud</button>' : ""}`;
     menu.addEventListener("mousedown", (event) => event.preventDefault());
     menu.querySelector("[data-notes-add]").addEventListener("click", addNote);
-    menu.querySelector("[data-notes-read]")?.addEventListener("click", () => {
-      A11y.speech.readText(A11y.selectedText());
-      hideMenu();
-    });
+    menu.querySelector("[data-notes-read]")?.addEventListener("click", readSelection);
+  }
+
+  function readSelection() {
+    const text = A11y.selectedText();
+    if (!text || !A11y.speech.supported) return;
+    A11y.speech.readText(text);
+    hideMenu();
+  }
+
+  function onKeydown(event) {
+    if (!event.altKey || !event.shiftKey || !selectedRange()) return;
+    if (event.code === "KeyN") addNote();
+    else if (event.code === "KeyR") readSelection();
+    else return;
+    event.preventDefault();
   }
 
   function onSelectionChange() {
@@ -225,48 +242,33 @@
     selectionTimer = setTimeout(updateMenu, 150);
   }
 
-  // Shown just below the selection. It's placed in the page right after the
-  // selected words, so keyboard users can Tab straight to it.
+  // Shown just below the selected words (above them near the bottom of the
+  // screen), and kept inside the screen's width.
   function updateMenu() {
     const range = selectedRange();
     if (!range) {
       if (!menu.contains(document.activeElement)) hideMenu();
       return;
     }
-    const endElement = range.endContainer.nodeType === Node.ELEMENT_NODE ? range.endContainer : range.endContainer.parentElement;
-    const host = endElement.closest(BLOCKS) || endElement;
-    if (menu.parentNode !== host) host.append(menu);
+    if (!menu.isConnected) document.body.append(menu);
     menu.hidden = false;
-    position(range);
-  }
-
-  function position(range) {
     const box = range.getBoundingClientRect();
     const gap = 8;
     const width = menu.offsetWidth;
     const height = menu.offsetHeight;
-    let x = Math.min(Math.max(gap, box.left), innerWidth - width - gap);
+    const x = Math.min(Math.max(gap, box.left), document.documentElement.clientWidth - width - gap);
     let y = box.bottom + gap;
     if (y + height > innerHeight - gap) y = Math.max(gap, box.top - height - gap);
-    menu.style.setProperty("--menu-x", `${x}px`);
-    menu.style.setProperty("--menu-y", `${y}px`);
-    // A transformed ancestor changes what "fixed" is relative to: correct for it.
-    const actual = menu.getBoundingClientRect();
-    x += x - actual.left;
-    y += y - actual.top;
-    menu.style.setProperty("--menu-x", `${x}px`);
-    menu.style.setProperty("--menu-y", `${y}px`);
+    menu.style.setProperty("--menu-x", `${Math.round(x + scrollX)}px`);
+    menu.style.setProperty("--menu-y", `${Math.round(y + scrollY)}px`);
   }
 
   function hideMenu() {
     if (menu) menu.hidden = true;
   }
 
-  function onViewportChange() {
-    if (menu.hidden) return;
-    const range = selectedRange();
-    if (range) position(range);
-    else hideMenu();
+  function onResize() {
+    if (!menu.hidden) updateMenu();
   }
 
   // ---- Panel -----------------------------------------------------------------------
@@ -399,8 +401,8 @@
     render();
     document.addEventListener("selectionchange", onSelectionChange);
     document.addEventListener("click", onClick);
-    addEventListener("scroll", onViewportChange, { passive: true });
-    addEventListener("resize", onViewportChange);
+    document.addEventListener("keydown", onKeydown);
+    addEventListener("resize", onResize);
   }
 
   function stop() {
@@ -414,11 +416,13 @@
     render();
     document.removeEventListener("selectionchange", onSelectionChange);
     document.removeEventListener("click", onClick);
-    removeEventListener("scroll", onViewportChange);
-    removeEventListener("resize", onViewportChange);
+    document.removeEventListener("keydown", onKeydown);
+    removeEventListener("resize", onResize);
   }
 
-  document.addEventListener("a11y:change", (event) => (event.detail.notes ? start() : stop()));
+  // Notes are for reading the textbook, so they only run on chapter pages.
+  const onChapter = () => A11y.textbookPage() === "chapter";
+  document.addEventListener("a11y:change", (event) => (event.detail.notes && onChapter() ? start() : stop()));
   document.addEventListener("a11y:notes-cleared", () => {
     if (!active) return;
     stop();
@@ -430,5 +434,5 @@
     open: () => openPanel(),
   };
 
-  if (A11y.get().notes) start();
+  if (A11y.get().notes && onChapter()) start();
 })();
