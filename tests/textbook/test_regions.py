@@ -49,8 +49,8 @@ def test_author_chapters_escape_and_link_only_existing_pages(tmp_path):
     (tmp_path / "author-ben.html").write_text("x")
     out = fill("<!-- textbook:author-chapters ada -->\n<!-- /textbook -->", tiny_book(tmp_path))
     assert '<h3 class="card__title">One &amp; only</h3>' in out
-    assert 'Coauthors: <a href="author-ben.html">Ben &lt;B&gt;</a>' in out
-    assert "Textbook link to come." in out
+    assert 'With <a href="author-ben.html">Ben &lt;B&gt;</a>' in out
+    assert "Not on the site yet." in out
 
 
 def test_author_chapters_link_converted_chapters_and_use_their_headings(tmp_path):
@@ -150,7 +150,7 @@ def test_study_hub_marks_kits_ready_and_counts_them(addon_site):
     hub = (addon_site / "study.html").read_text()
     assert '<a href="study-from-pdf.html">Sample rhythms</a>' in hub
     assert '<span class="tag">2 slides</span><span class="tag">3 questions</span>' in hub
-    assert hub.count("Not ready yet") == 1  # from-word, the other chapter in the first unit
+    assert hub.count("Coming soon") == 1  # from-word, the other chapter in the first unit
 
 
 def test_add_on_pages_do_not_depend_on_the_source_format(addon_site):

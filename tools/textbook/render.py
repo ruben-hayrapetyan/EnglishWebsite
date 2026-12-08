@@ -512,12 +512,7 @@ def render_chapter(
 
 
 def render_contents(manifest: Manifest, template: Template, site_root: Path, available: set[str]) -> str:
-    total = len(manifest.chapters)
     m = ['    <div class="container">', '      <header class="page-header">']
-    m.append(
-        f'        <p class="page-header__meta">{total} chapter{"s" if total != 1 else ""} · '
-        f'{len(manifest.units)} unit{"s" if len(manifest.units) != 1 else ""}</p>'
-    )
     m.append(f'        <h1 class="page-header__title">{title_html(manifest.title, manifest.highlight)}</h1>')
     m.append(f'        <p class="page-header__lede">{esc(manifest.lede)}</p>')
     m.append("      </header>")

@@ -19,9 +19,8 @@
   <main id="main">
     <div class="container page-body">
       <header class="page-header">
-        <p class="page-header__meta">Accessibility</p>
         <h1 class="page-header__title">Reading <mark class="highlight--draw">settings</mark></h1>
-        <p class="page-header__lede">Change how every page of the site looks and sounds. Your choices apply straight away and are saved in this browser.</p>
+        <p class="page-header__lede">Change how the site looks and sounds. Changes save on their own, in this browser.</p>
       </header>
 
       <noscript>
@@ -36,20 +35,14 @@
         <aside class="stack settings__preview" aria-labelledby="preview-title">
           <h2 id="preview-title">Preview</h2>
           <article class="card" data-settings-sample>
-            <p class="card__meta">Unit 1 · Chapter 1</p>
-            <h3 class="card__title">Opening lines</h3>
+            <h3 class="card__title">Sample text</h3>
             <div class="prose">
-              <blockquote>
-                <p>It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.</p>
-                <cite>Jane Austen, Pride and Prejudice (1813)</cite>
-              </blockquote>
-              <p>Austen opens her novel with a sentence that sounds certain but is meant to be <strong>ironic</strong>. Read it again and ask <a href="#preview-title">who really believes it</a>.</p>
+              <p>This is how chapters will look with your settings. Here is <strong>some bold text</strong> and <a href="#preview-title">a link</a>.</p>
             </div>
           </article>
           <div class="cluster">
-            <button class="button button--secondary" type="button" data-speak-sample data-label="Read the preview aloud" disabled>Read the preview aloud</button>
+            <button class="button button--secondary" type="button" data-speak-sample data-label="Read this aloud" disabled>Read this aloud</button>
           </div>
-          <p class="settings__note">Every page on the site changes with these settings, not just this preview.</p>
           <p class="settings__note" role="status" data-settings-status></p>
         </aside>
 
@@ -66,7 +59,7 @@
                   <output class="settings-range__value" for="text-size" data-output="textSize">100%</output>
                 </div>
                 <input class="settings-range" id="text-size" name="textSize" type="range" min="0" max="8" step="1" value="3" data-values="75 80 90 100 112 125 150 175 200" aria-describedby="text-size-hint">
-                <p class="field__hint" id="text-size-hint">Works like zoom: everything gets bigger or smaller, but lines still wrap to fit your screen. 100% is normal and 200% is double.</p>
+                <p class="field__hint" id="text-size-hint">100% is normal. 200% is double.</p>
               </div>
 
               <fieldset class="settings__group">
@@ -277,11 +270,11 @@
             <!-- Reading aids -------------------------------------------------- -->
             <section class="stack settings__section" style="--stack-space: var(--space-m)" aria-labelledby="aids-title">
               <h2 id="aids-title">Reading aids</h2>
-              <p>The reading ruler, read-aloud button and notes appear only on chapter and practice pages. You can also switch them on and off there, from "Reading tools" in the chapter sidebar.</p>
+              <p>These only show on chapter and practice pages. You can also turn them on and off from the sidebar there.</p>
 
               <div class="field">
                 <label class="checkbox"><input type="checkbox" name="ruler" aria-describedby="ruler-hint"> Reading ruler</label>
-                <p class="field__hint" id="ruler-hint">A tinted band that follows your mouse, finger or keyboard focus, to help you keep your place in a line. It shows on chapter and practice pages.</p>
+                <p class="field__hint" id="ruler-hint">A tinted band that follows your mouse, finger or keyboard focus, to help you keep your place in a line.</p>
               </div>
 
               <div class="field">
@@ -301,7 +294,7 @@
 
               <div class="field">
                 <label class="checkbox"><input type="checkbox" name="notes" aria-describedby="notes-hint"> Let me highlight words and add notes</label>
-                <p class="field__hint" id="notes-hint">Select words in a chapter and choose "Add note" (or press Alt+Shift+N). The words stay highlighted and your note opens beside the page, where you can edit it any time. Notes are saved in this browser only, so they won't appear on other devices and nobody else can see them.</p>
+                <p class="field__hint" id="notes-hint">Select words in a chapter and choose "Add note" (or press Alt+Shift+N). Notes stay in this browser, so only you can see them.</p>
               </div>
 
               <div class="cluster">
@@ -332,7 +325,7 @@
                   <select class="input" id="voice" name="voice" aria-describedby="voice-hint">
                     <option value="">Your browser's default voice</option>
                   </select>
-                  <p class="field__hint" id="voice-hint">Voices come from your device and browser, so the list is different on each one. Edge and Chrome add extra natural-sounding voices when you're online.</p>
+                  <p class="field__hint" id="voice-hint">The voices depend on your device and browser. Edge and Chrome have more natural ones when you're online.</p>
                 </div>
 
                 <div class="grid" style="--grid-min: 12rem">
@@ -370,7 +363,7 @@
             <!-- Reset --------------------------------------------------------- -->
             <section class="stack settings__section" aria-labelledby="reset-title">
               <h2 id="reset-title">Start over</h2>
-              <p>Put every setting on this page back to how the site looks by default. Your notes are kept.</p>
+              <p>Put every setting back to the default. Your notes stay.</p>
               <div class="cluster">
                 <button class="button button--secondary" type="button" data-settings-reset>Reset all settings</button>
               </div>
@@ -383,7 +376,6 @@
       <section class="stack settings__section" aria-labelledby="device-title">
         <h2 id="device-title">More help from your device</h2>
         <div class="prose">
-          <p>These work on any website, not only this one.</p>
           <ul>
             <li><strong>Zoom:</strong> press Ctrl and + (⌘ and + on a Mac) to make a page bigger, and Ctrl and 0 to reset it.</li>
             <li><strong>Reading view:</strong> Immersive Reader in Edge and Reading mode in Chrome show only a page's text, and can read it aloud.</li>
