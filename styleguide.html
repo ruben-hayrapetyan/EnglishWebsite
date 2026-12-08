@@ -154,6 +154,38 @@
         </nav>
       </section>
 
+      <!-- Book nav ---------------------------------------------------------- -->
+      <section class="sg-block" aria-labelledby="sg-book-nav">
+        <h2 id="sg-book-nav">Book nav</h2>
+        <p class="sg-block__note">The textbook sidebar on chapter and practice pages. Never write it by hand: the build generates it, and on a practice page it fills the <code>textbook:book-nav</code> region. On those pages it sits in a <code>.book-layout</code> beside <code>&lt;main&gt;</code>. site.js adds the show and hide button and the reading-tool switches, and remembers what the reader opened.</p>
+        <nav class="book-nav" aria-label="Example textbook" data-read-aloud-skip>
+          <div class="book-nav__bar">
+            <a class="book-nav__title" href="#sg-book-nav">The book's title</a>
+          </div>
+          <div class="book-nav__body" id="book-nav-body">
+            <ol class="book-nav__units">
+              <li class="book-nav__group">
+                <details class="book-nav__unit" open>
+                  <summary class="book-nav__summary book-nav__summary--unit">A unit's title</summary>
+                  <ol class="book-nav__chapters">
+                    <li class="book-nav__group">
+                      <details class="book-nav__chapter" open>
+                        <summary class="book-nav__summary"><span class="book-nav__number">1</span> A converted chapter</summary>
+                        <ul class="book-nav__pages">
+                          <li><a class="book-nav__link" href="#sg-book-nav" aria-current="page">Chapter<span class="visually-hidden">: A converted chapter</span></a></li>
+                          <li><a class="book-nav__link" href="#sg-book-nav">Practice<span class="visually-hidden">: A converted chapter</span></a></li>
+                        </ul>
+                      </details>
+                    </li>
+                    <li class="book-nav__soon"><span class="book-nav__number">2</span> A chapter still to come <span class="tag">Coming soon</span></li>
+                  </ol>
+                </details>
+              </li>
+            </ol>
+          </div>
+        </nav>
+      </section>
+
       <!-- Tags ------------------------------------------------------------- -->
       <section class="sg-block" aria-labelledby="sg-tags">
         <h2 id="sg-tags">Tags</h2>

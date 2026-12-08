@@ -76,6 +76,7 @@ Only the text between the markers changes. The rest of the page stays its author
 | `count authors`, `count chapters`, `count units` | A number from `textbook.json`, inline |
 | `study-cards <unit id>` | A unit's chapters on the study hub. A chapter shows "Ready", with its slide and question counts, as soon as `study-<id>.html` exists. |
 | `author-chapters <author slug>` | An author's chapter cards: unit, title, coauthors, a link to the chapter once it's converted, and its section outline |
+| `book-nav study-<chapter id>` | The textbook sidebar on a practice page: every unit and chapter in book order, with Chapter and Practice links. Chapter pages get the same sidebar straight from the build. |
 
 Section outlines come from the chapter's real headings once its source is converted, whatever the format. Until then they come from the chapter's `outline` in `textbook.json`. So nothing on these pages depends on one particular PDF: swap the source, rebuild, and every page follows.
 

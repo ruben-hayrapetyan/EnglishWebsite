@@ -118,12 +118,21 @@
   }
 
   // ---- Apply to the page body (once the DOM is ready) ----------------------
+  // The reading tools (ruler, read-aloud, notes) only belong on textbook
+  // pages, which mark their <main> with data-textbook="chapter" or
+  // "practice". Look and size settings apply on every page.
   function applyBody() {
-    if (prefs.ruler) ruler.enable();
+    const kind = textbookPage();
+    if (prefs.ruler && kind) ruler.enable();
     else ruler.disable();
-    if (prefs.speech && speech.supported) bar.show();
+    if (prefs.speech && speech.supported && kind) bar.show();
     else bar.hide();
-    if (prefs.notes) loadNotes();
+    if (prefs.notes && kind === "chapter") loadNotes();
+  }
+
+  // "chapter", "practice", or "" on any other page.
+  function textbookPage() {
+    return document.querySelector("main[data-textbook]")?.dataset.textbook || "";
   }
 
   // notes.js is loaded on demand, so pages only ever need the one a11y.js tag.
@@ -520,6 +529,7 @@
     reducedMotion,
     contrast,
     scopes: defaultScopes,
+    textbookPage,
     selectedText,
     toolbar,
     notesKey: (path = location.pathname) => NOTES_PREFIX + path,
