@@ -12,7 +12,7 @@ The finished example is [`study-neuronal-activity.html`](study-neuronal-activity
 2. Copy `_study-template.html` to `study-<chapter-id>.html`. The id is your chapter's `id` in `textbook/textbook.json`, such as `chronotypes` or `sleep-caffeine-jet-lag`. CI checks that it matches.
 3. Replace every `CHAPTER-ID` in the file with that id. It keys each reader's saved progress, so it must be unique. It also names the `textbook:book-nav study-<chapter-id>` region, where the build puts the textbook sidebar. Keep the `.book-layout` wrapper and `data-textbook="practice"` on `<main>` as the template has them.
 4. Fill in the five parts below.
-5. Run `python -m tools.textbook build`. It links your chapter on `study.html` with its slide and question counts and adds the study-kit button to your chapter's page. Don't edit the cards on `study.html` by hand: they come from `textbook/textbook.json`.
+5. Run `python -m tools.textbook build`. It marks your chapter "Ready" on `study.html`, counts your slides and questions, and adds the study-kit button to your chapter's page. Don't edit the cards on `study.html` by hand: they come from `textbook/textbook.json`.
 6. Fill in the AI credit, then run the checklist in `AGENTS.md` and open a pull request.
 
 You write plain HTML. `assets/js/study.js` finds the slides, flashcards and quiz by their classes and makes them interactive. Don't edit it, and don't write JavaScript for these parts. If you need something it doesn't do, ask in a pull request.

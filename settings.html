@@ -19,6 +19,7 @@
   <main id="main">
     <div class="container page-body">
       <header class="page-header">
+        <p class="page-header__meta">Accessibility</p>
         <h1 class="page-header__title">Reading <mark class="highlight--draw">settings</mark></h1>
         <p class="page-header__lede">Change how the site looks and sounds. Changes save on their own, in this browser.</p>
       </header>
@@ -35,13 +36,18 @@
         <aside class="stack settings__preview" aria-labelledby="preview-title">
           <h2 id="preview-title">Preview</h2>
           <article class="card" data-settings-sample>
-            <h3 class="card__title">Sample text</h3>
+            <p class="card__meta">Unit 1 · Chapter 1</p>
+            <h3 class="card__title">Opening lines</h3>
             <div class="prose">
-              <p>This is how chapters will look with your settings. Here is <strong>some bold text</strong> and <a href="#preview-title">a link</a>.</p>
+              <blockquote>
+                <p>It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.</p>
+                <cite>Jane Austen, Pride and Prejudice (1813)</cite>
+              </blockquote>
+              <p>Austen opens her novel with a sentence that sounds certain but is meant to be <strong>ironic</strong>. Read it again and ask <a href="#preview-title">who really believes it</a>.</p>
             </div>
           </article>
           <div class="cluster">
-            <button class="button button--secondary" type="button" data-speak-sample data-label="Read this aloud" disabled>Read this aloud</button>
+            <button class="button button--secondary" type="button" data-speak-sample data-label="Read the preview aloud" disabled>Read the preview aloud</button>
           </div>
           <p class="settings__note" role="status" data-settings-status></p>
         </aside>
@@ -376,6 +382,7 @@
       <section class="stack settings__section" aria-labelledby="device-title">
         <h2 id="device-title">More help from your device</h2>
         <div class="prose">
+          <p>These work on any website, not only this one.</p>
           <ul>
             <li><strong>Zoom:</strong> press Ctrl and + (⌘ and + on a Mac) to make a page bigger, and Ctrl and 0 to reset it.</li>
             <li><strong>Reading view:</strong> Immersive Reader in Edge and Reading mode in Chrome show only a page's text, and can read it aloud.</li>

@@ -129,15 +129,16 @@ def _study_cards(book: Book, unit_id: str | None) -> list[str]:
         ready = (book.root / kit).is_file()
         names = ", ".join(esc(book.manifest.authors[a]) for a in chapter.authors)
         title = f'<a href="{kit}">{esc(chapter.title)}</a>' if ready else esc(chapter.title)
-        lines += ['<article class="card">', f'  <h3 class="card__title">{title}</h3>', f'  <p class="card__body">{names}</p>']
+        lines += ['<article class="card">', f'  <p class="card__meta">{esc(unit.title)}</p>',
+                  f'  <h3 class="card__title">{title}</h3>', f'  <p class="card__body">{names}</p>']
         if ready:
             slides, questions = kit_size(book.root / kit)
-            lines.append('  <div class="cluster">'
+            lines.append('  <div class="cluster"><span class="tag tag--accent">Ready</span>'
                          f'<span class="tag">{plural(slides, "slide")}</span>'
                          f'<span class="tag">{plural(questions, "question")}</span></div>')
             lines.append('  <span class="card__footer" aria-hidden="true">Open the study kit &rarr;</span>')
         else:
-            lines.append('  <div class="cluster"><span class="tag">Coming soon</span></div>')
+            lines.append('  <div class="cluster"><span class="tag">Not ready yet</span></div>')
         lines.append("</article>")
     return lines
 
@@ -161,15 +162,15 @@ def _author_chapters(book: Book, slug: str | None) -> list[str]:
                   f'  <h3 class="card__title">{esc(chapter.title)}</h3>']
         others = [a for a in chapter.authors if a != slug]
         if others:
-            lines.append(f'  <p class="team-note">With {", ".join(_author_link(book, a) for a in others)}</p>')
+            lines.append(f'  <p class="team-note">Coauthors: {", ".join(_author_link(book, a) for a in others)}</p>')
         if chapter.id in book.available:
             lines.append(f'  <p class="team-note"><a href="{chapter.filename}">Read the chapter</a></p>')
         else:
-            lines.append('  <p class="team-note">Not on the site yet.</p>')
+            lines.append('  <p class="team-note">Textbook link to come.</p>')
         outline = book.outline(chapter)
         if outline:
             lines += ['  <details class="author-outline">',
-                      '    <summary class="author-outline__summary">Sections</summary>',
+                      '    <summary class="author-outline__summary">View chapter sections</summary>',
                       '    <div class="prose author-outline__body">']
             lines += outline_list(outline, "      ")
             lines += ["    </div>", "  </details>"]

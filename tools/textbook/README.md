@@ -74,7 +74,7 @@ Only the text between the markers changes. The rest of the page stays its author
 | Region | What it shows |
 |---|---|
 | `count authors`, `count chapters`, `count units` | A number from `textbook.json`, inline |
-| `study-cards <unit id>` | A unit's chapters on the study hub. A chapter links to its kit, with its slide and question counts, as soon as `study-<id>.html` exists. Until then it shows "Coming soon". |
+| `study-cards <unit id>` | A unit's chapters on the study hub. A chapter shows "Ready", with its slide and question counts, as soon as `study-<id>.html` exists. |
 | `author-chapters <author slug>` | An author's chapter cards: unit, title, coauthors, a link to the chapter once it's converted, and its section outline |
 | `book-nav study-<chapter id>` | The textbook sidebar on a practice page: every unit and chapter in book order, with Chapter and Practice links. Chapter pages get the same sidebar straight from the build. |
 
