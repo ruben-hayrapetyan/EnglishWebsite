@@ -36,7 +36,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1;
   overflow: hidden;
   border-radius: var(--radius-m);
   background: var(--color-surface-sunken);
@@ -76,9 +76,6 @@
   height: 100%;
   object-fit: cover;
   object-position: var(--portrait-position, center);
-  /* Use the same anchor for the cover crop and any additional zoom. */
-  transform-origin: var(--portrait-position, center);
-  scale: var(--portrait-zoom, 1);
 }
 
 .team-profile__role {
@@ -120,12 +117,9 @@
 
 .team-portrait-link {
   display: block;
+  width: min(100%, calc(4 * var(--space-3xl)));
   border-radius: var(--radius-m);
   background-image: none;
-}
-
-.author-portrait {
-  aspect-ratio: 1;
 }
 
 .author-portrait:has(.team-profile__photo) {
@@ -138,6 +132,10 @@
 }
 
 @media (min-width: 52rem) {
+  .team-instructor {
+    grid-template-columns: minmax(0, calc(4 * var(--space-3xl))) minmax(0, 1fr);
+  }
+
   .author-layout {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
