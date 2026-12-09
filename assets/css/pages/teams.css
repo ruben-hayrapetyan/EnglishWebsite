@@ -75,7 +75,10 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 30%;
+  object-position: var(--portrait-position, center);
+  /* Use the same anchor for the cover crop and any additional zoom. */
+  transform-origin: var(--portrait-position, center);
+  scale: var(--portrait-zoom, 1);
 }
 
 .team-profile__role {
